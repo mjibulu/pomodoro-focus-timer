@@ -1,0 +1,459 @@
+.focus-summary > div {
+  display: grid;
+  gap: .3rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.focus-summary span {
+  font-size: .82rem;
+  color: var(--color-text-muted);
+}
+
+.focus-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.focus-summary strong {
+  font-size: 1.25rem;
+}
+
+.pomodoro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  align-items: center;
+}
+
+.countdown-preferences .secondary-button {
+  min-height: 40px;
+  padding: .5rem .75rem;
+}
+
+.countdown-list-controls .secondary-button {
+  min-height: 44px;
+}
+
+.countdown-rename .secondary-button {
+  min-height: 44px;
+  padding: .55rem .7rem;
+}
+
+.pomodoro-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
+  gap: 1rem;
+}
+
+.pomodoro-timer-panel,
+.pomodoro-settings,
+.focus-history {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface);
+}
+
+.pomodoro-timer-panel {
+  --pomodoro-phase-color: var(--color-accent);
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+}
+
+.pomodoro-timer-panel.phase-short-break {
+  --pomodoro-phase-color: #16845b;
+}
+
+.pomodoro-timer-panel.phase-long-break {
+  --pomodoro-phase-color: #8a5adf;
+}
+
+.pomodoro-phase-tabs {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .35rem;
+  padding: .3rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg);
+}
+
+.pomodoro-phase-tabs button {
+  display: grid;
+  gap: .12rem;
+  min-height: 48px;
+  padding: .5rem;
+  color: var(--color-text-muted);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pomodoro-phase-tabs button strong {
+  font-size: .82rem;
+}
+
+.pomodoro-phase-tabs button span {
+  font-size: .72rem;
+}
+
+.pomodoro-phase-tabs button[aria-selected="true"] {
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.pomodoro-phase-tabs button:disabled {
+  cursor: not-allowed;
+}
+
+.pomodoro-phase-tabs button:disabled:not([aria-selected="true"]) {
+  opacity: .5;
+}
+
+.pomodoro-task-field {
+  position: relative;
+  display: grid;
+  width: min(100%, 560px);
+  gap: .35rem;
+  color: var(--color-text);
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.pomodoro-task-field input {
+  padding-right: 4rem;
+}
+
+.pomodoro-task-field small {
+  position: absolute;
+  right: .75rem;
+  bottom: .72rem;
+  color: var(--color-text-muted);
+  font-size: .7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pomodoro-cycle-dots {
+  display: flex;
+  gap: .45rem;
+}
+
+.pomodoro-cycle-dots span {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--pomodoro-phase-color);
+  border-radius: 50%;
+}
+
+.pomodoro-cycle-dots span.complete {
+  background: var(--pomodoro-phase-color);
+}
+
+.pomodoro-dial {
+  --timer-progress: 0%;
+  position: relative;
+  display: grid;
+  width: min(280px, 75vw);
+  aspect-ratio: 1;
+  place-content: center;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--color-surface) 66%, transparent 67%),
+    conic-gradient(var(--pomodoro-phase-color) var(--timer-progress), var(--color-border) 0);
+}
+
+.pomodoro-dial > span {
+  color: var(--pomodoro-phase-color);
+  font-size: .8rem;
+  font-weight: 650;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.pomodoro-dial strong {
+  font-size: clamp(3rem, 9vw, 4.8rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.06em;
+}
+
+.pomodoro-dial small {
+  max-width: 170px;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pomodoro-actions {
+  justify-content: center;
+}
+
+.pomodoro-shortcuts {
+  margin: -.25rem 0 0;
+  color: var(--color-text-muted);
+  font-size: .75rem;
+  text-align: center;
+}
+
+.pomodoro-shortcuts kbd {
+  padding: .12rem .35rem;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--color-bg);
+  font: inherit;
+}
+
+.pomodoro-settings {
+  display: grid;
+  align-content: start;
+  gap: .9rem;
+}
+
+.pomodoro-settings h2,
+.focus-history h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.pomodoro-settings-heading p {
+  margin: .2rem 0 0;
+  color: var(--color-text-muted);
+  font-size: .8rem;
+}
+
+.pomodoro-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.pomodoro-presets button {
+  padding: .42rem .65rem;
+  color: var(--color-accent);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  font-size: .76rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.pomodoro-presets button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+.pomodoro-presets button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.pomodoro-setting-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.pomodoro-setting-grid label {
+  display: grid;
+  gap: .35rem;
+}
+
+.pomodoro-setting-grid span {
+  color: var(--color-text-muted);
+  font-size: .78rem;
+  font-weight: 650;
+}
+
+.pomodoro-goal-field {
+  grid-column: 1 / -1;
+}
+
+.pomodoro-goal-field > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .55rem;
+}
+
+.pomodoro-goal-field > div > span {
+  padding-right: .25rem;
+}
+
+.focus-history {
+  grid-column: 1 / -1;
+}
+
+.focus-history-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.focus-history-heading p,
+.focus-history-empty {
+  margin: .25rem 0 0;
+  color: var(--color-text-muted);
+}
+
+.focus-history-actions,
+.pomodoro-clear-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.focus-history-actions {
+  justify-content: flex-end;
+}
+
+.focus-history-actions button {
+  min-height: 38px;
+}
+
+.pomodoro-clear-confirm {
+  justify-content: flex-end;
+  padding: .75rem;
+  margin-top: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-danger) 35%, var(--color-border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-danger) 7%, var(--color-surface));
+}
+
+.pomodoro-clear-confirm span {
+  margin-right: auto;
+  font-size: .82rem;
+  font-weight: 650;
+}
+
+.focus-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 1rem;
+}
+
+.focus-goal-summary {
+  align-content: start;
+}
+
+.focus-goal-track {
+  height: 6px;
+  margin-top: .25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-border);
+}
+
+.focus-goal-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+}
+
+.focus-history-list {
+  display: grid;
+  gap: .45rem;
+  padding: 0;
+  margin: 1rem 0 0;
+  list-style: none;
+}
+
+.focus-history-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .65rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.focus-history-list li > span {
+  display: grid;
+  gap: .15rem;
+}
+
+.focus-history-list li > span > strong {
+  font-size: .88rem;
+}
+
+.focus-history-list li small {
+  color: var(--color-text-muted);
+  font-size: .75rem;
+}
+
+@media (max-width: 800px) {
+.pomodoro-layout {
+    grid-template-columns: 1fr;
+  }
+
+.focus-history {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 520px) {
+.focus-summary {
+    grid-template-columns: 1fr;
+  }
+
+.countdown-preferences .secondary-button {
+    width: 100%;
+  }
+
+.timezone-add-row .secondary-button,
+.countdown-builder .primary-button {
+    width: 100%;
+  }
+
+.focus-history-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+.pomodoro-setting-grid {
+    grid-template-columns: 1fr;
+  }
+
+.pomodoro-goal-field {
+    grid-column: auto;
+  }
+
+.focus-history-heading,
+.pomodoro-clear-confirm {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+.focus-history-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr;
+  }
+
+.focus-history-actions button {
+    justify-content: center;
+    width: 100%;
+  }
+
+.pomodoro-clear-confirm span {
+    margin-right: 0;
+  }
+
+.focus-history-list li {
+    align-items: start;
+    flex-direction: column;
+    gap: .2rem;
+  }
+}
