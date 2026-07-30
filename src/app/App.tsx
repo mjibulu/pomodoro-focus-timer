@@ -52,9 +52,11 @@ export function App() {
           <summary>How to use this tool</summary>
           <div className="information-content">
             <ol>
-            <li>{"Choose a preset or configure the phase durations and optional task label."}</li>
-            <li>{"Start the timer and use pause, reset, phase, or keyboard controls as needed."}</li>
-            <li>{"Review daily progress and copy, export, or clear the locally stored history."}</li>
+            <li>{"Choose a schedule preset or set the focus, short-break, long-break, cycle, and daily-goal values."}</li>
+            <li>{"Add an optional task or study label and select whether cycles and sounds should run automatically."}</li>
+            <li>{"Select a phase and start the timer; use pause, resume, reset, skip, or the displayed keyboard shortcuts as needed."}</li>
+            <li>{"Follow the cycle indicators and daily-goal progress while completed focus sessions are recorded."}</li>
+            <li>{"Review the daily and weekly summary, then copy, export, or clear the saved history."}</li>
             </ol>
           </div>
         </details>
