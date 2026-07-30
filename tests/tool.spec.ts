@@ -16,7 +16,7 @@ test("Pomodoro setup and timer controls stay local", async ({
   );
   await page
     .getByRole("textbox", { name: "What are you focusing on?" })
-    .fill("Standalone release");
+    .fill("Public release");
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await expect(page.getByRole("spinbutton", { name: "Focus minutes" })).toBeDisabled();
