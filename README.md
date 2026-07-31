@@ -31,18 +31,23 @@ The current stable releases of Chromium, Firefox, and Safari are supported.
 - Sound notifications may remain silent until the page receives its first user interaction.
 - Browsers can throttle background tabs; the timer corrects itself from elapsed time when the page resumes.
 
-## Run locally
+## Clone and run locally
 
 Requirements:
 
-- Node.js 24.x
+- Git
+- Node.js 22.13.x or Node.js 24.x (recommended)
 - Corepack
 
 ```bash
+git clone https://github.com/mjibulu/pomodoro-focus-timer.git
+cd pomodoro-focus-timer
 corepack enable
 pnpm install --frozen-lockfile
 pnpm run dev
 ```
+
+The development server prints the local URL to open in your browser.
 
 ## Verify
 
