@@ -1,0 +1,100 @@
+{
+  "tools": {
+    "date-time": {
+      "pomodoro-focus-timer": {
+        "tool": {
+          "documentTitle": "{time} · {phase} | Pomodoro Timer",
+          "phases": {
+            "focus": "Focus",
+            "shortBreak": "Short break",
+            "longBreak": "Long break"
+          },
+          "headings": {
+            "settings": "Settings",
+            "history": "History"
+          },
+          "descriptions": {
+            "settings": "",
+            "history": ""
+          },
+          "presets": {
+            "classic": "Classic",
+            "deepWork": "Deep work",
+            "quickSprint": "Quick sprint"
+          },
+          "labels": {
+            "timerPhase": "Phase",
+            "focusTask": "Task",
+            "cycleProgress": "{completed} of {total}",
+            "timeRemaining": "{phase}, {time} remaining",
+            "sessionProgress": "{current} of {total}",
+            "takeBreak": "Take a break",
+            "shortcuts": "<space>Space</space> start/pause · <resetKey>R</resetKey> reset · <skipKey>S</skipKey> skip",
+            "presets": "Presets",
+            "focusMinutes": "Focus",
+            "shortBreak": "Short break",
+            "longBreak": "Long break",
+            "sessionsPerCycle": "Sessions",
+            "dailyGoal": "Daily goal",
+            "autoStartBreaks": "Auto-start breaks",
+            "autoStartFocus": "Auto-start focus",
+            "sound": "Sound",
+            "today": "Today",
+            "thisWeek": "This week",
+            "savedSessions": "Sessions"
+          },
+          "placeholders": {
+            "task": "Optional task"
+          },
+          "units": {
+            "minutes": "minutes",
+            "minutesShort": "min"
+          },
+          "actions": {
+            "start": "Start",
+            "pause": "Pause",
+            "resume": "Resume",
+            "reset": "Reset",
+            "skip": "Skip",
+            "testSound": "Test",
+            "copySummary": "Copy",
+            "downloadCsv": "Download CSV",
+            "clearHistory": "Clear history",
+            "deleteHistory": "Delete history",
+            "cancel": "Cancel"
+          },
+          "messages": {
+            "recoveryLimited": "{phase} is ready.",
+            "phaseRunning": "{phase} running.",
+            "phaseReady": "{phase} ready.",
+            "sessionsRecovered": "{count, plural, =0 {Session restored.} one {# session restored.} other {# sessions restored.}}",
+            "paused": "{phase} paused.",
+            "started": "{phase} started.",
+            "reset": "{phase} reset.",
+            "selected": "{phase} selected.",
+            "presetApplied": "{preset} applied."
+          },
+          "confirm": {
+            "clearHistory": "Delete all sessions?"
+          },
+          "defaults": {
+            "focusSession": "Focus session"
+          },
+          "empty": {
+            "history": "No completed sessions."
+          },
+          "summary": {
+            "copy": "{today} min today · {week} min this week · {sessions} sessions",
+            "minutes": "{count} min",
+            "goal": "{current} / {goal} min"
+          },
+          "csv": {
+            "completedAt": "Completed",
+            "task": "Task",
+            "focusMinutes": "Minutes"
+          }
+        }
+      }
+    }
+  }
+}

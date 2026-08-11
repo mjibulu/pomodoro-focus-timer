@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach } from "vitest";
 import { App } from "./App";
@@ -43,9 +43,11 @@ describe("Pomodoro & Focus Timer", () => {
       await screen.findByRole("tab", { name: /Short break 2 min/u }),
     ).toHaveAttribute("aria-selected", "true");
     expect(screen.getAllByText("Recovered task")).toHaveLength(2);
-    expect(
-      JSON.parse(window.localStorage.getItem(HISTORY_KEY) ?? "[]"),
-    ).toHaveLength(1);
+    await waitFor(() => {
+      expect(
+        JSON.parse(window.localStorage.getItem(HISTORY_KEY) ?? "[]"),
+      ).toHaveLength(1);
+    });
   });
 
   it("applies presets and supports start, pause, and keyboard phase changes", async () => {
@@ -53,11 +55,11 @@ describe("Pomodoro & Focus Timer", () => {
     render(<App />);
 
     await user.click(screen.getByRole("button", { name: "Quick sprint" }));
-    expect(screen.getByRole("spinbutton", { name: "Focus minutes" })).toHaveValue(
+    expect(screen.getByRole("spinbutton", { name: "Focus" })).toHaveValue(
       15,
     );
     await user.type(
-      screen.getByRole("textbox", { name: /What are you focusing on\?/u }),
+      screen.getByRole("textbox", { name: /Task/u }),
       "Public repository",
     );
     await user.click(screen.getByRole("button", { name: "Start" }));
@@ -88,7 +90,7 @@ describe("Pomodoro & Focus Timer", () => {
     expect(within(list).getAllByRole("listitem")).toHaveLength(10);
     await user.click(screen.getByRole("button", { name: "Clear history" }));
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Delete all saved focus sessions?",
+      "Delete all sessions?",
     );
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();

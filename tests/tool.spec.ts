@@ -11,15 +11,15 @@ test("Pomodoro setup and timer controls stay local", async ({
 
   await page.goto("/");
   await page.getByRole("button", { name: "Quick sprint" }).click();
-  await expect(page.getByRole("spinbutton", { name: "Focus minutes" })).toHaveValue(
+  await expect(page.getByRole("spinbutton", { name: "Focus" })).toHaveValue(
     "15",
   );
   await page
-    .getByRole("textbox", { name: "What are you focusing on?" })
+    .getByRole("textbox", { name: /Task/u })
     .fill("Public release");
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
-  await expect(page.getByRole("spinbutton", { name: "Focus minutes" })).toBeDisabled();
+  await expect(page.getByRole("spinbutton", { name: "Focus" })).toBeDisabled();
   await page.getByRole("button", { name: "Pause" }).click();
   await page.evaluate(() => {
     if (document.activeElement instanceof HTMLElement) {
