@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, } from "react";
+import { useLocale, useTranslations } from "use-intl";
 import { CopyButton } from "../components/CopyButton";
 import { DownloadButton } from "../components/DownloadButton";
 import { formatTimer, getPomodoroPhaseDuration, recoverPomodoroSchedule, summarizeFocusHistory, type FocusHistoryEntry, type PomodoroPhase, type PomodoroScheduleSettings, type PomodoroScheduleState, } from "../lib/public-tools/pomodoro";
+import { localeWeekStart } from "../lib/public-tools/localeFormatting";
 const HISTORY_KEY = "pomodoro-focus-timer:history:v1";
 const SETTINGS_KEY = "pomodoro-focus-timer:settings:v2";
 const TIMER_KEY = "pomodoro-focus-timer:timer:v2";
@@ -21,7 +23,7 @@ interface TimerState extends PomodoroScheduleState {
     focusLabel: string;
 }
 interface Preset {
-    label: string;
+    key: "classic" | "deepWork" | "quickSprint";
     focus: number;
     shortBreak: number;
     longBreak: number;
@@ -39,21 +41,21 @@ const DEFAULT_SETTINGS: Settings = {
 };
 const PRESETS: readonly Preset[] = [
     {
-        label: "Classic",
+        key: "classic",
         focus: 25,
         shortBreak: 5,
         longBreak: 15,
         sessionsBeforeLong: 4,
     },
     {
-        label: "Deep work",
+        key: "deepWork",
         focus: 50,
         shortBreak: 10,
         longBreak: 25,
         sessionsBeforeLong: 2,
     },
     {
-        label: "Quick sprint",
+        key: "quickSprint",
         focus: 15,
         shortBreak: 3,
         longBreak: 10,
@@ -149,11 +151,6 @@ function sanitizeHistory(value: unknown): FocusHistoryEntry[] {
     }))
         .slice(0, MAX_HISTORY);
 }
-function phaseLabel(phase: PomodoroPhase): string {
-    if (phase === "focus")
-        return "Focus";
-    return phase === "short-break" ? "Short break" : "Long break";
-}
 function escapeCsv(value: string | number): string {
     const text = String(value);
     return /[",\r\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
@@ -180,6 +177,13 @@ function playFocusSound() {
     oscillator.addEventListener("ended", () => void context.close());
 }
 export function PomodoroFocusTimerTool() {
+    const locale = useLocale();
+    const t = useTranslations("tools.date-time.pomodoro-focus-timer.tool");
+    const phaseLabel = useCallback((phase: PomodoroPhase) => t(phase === "focus"
+        ? "phases.focus"
+        : phase === "short-break"
+            ? "phases.shortBreak"
+            : "phases.longBreak"), [t]);
     const [settings, setSettings] = useState(DEFAULT_SETTINGS);
     const [timer, setTimer] = useState<TimerState>(() => createTimer());
     const [taskLabel, setTaskLabel] = useState("");
@@ -237,10 +241,19 @@ export function PomodoroFocusTimerTool() {
             if (settings.sound)
                 playFocusSound();
             setAnnouncement(result.recoveryLimited
-                ? `Timer recovery stopped after many missed cycles. ${phaseLabel(next.phase)} is ready.`
-                : `${phaseLabel(next.phase)} is ${next.running ? "running" : "ready"}.`);
+                ? t("messages.recoveryLimited", { phase: phaseLabel(next.phase) })
+                : t(next.running ? "messages.phaseRunning" : "messages.phaseReady", {
+                    phase: phaseLabel(next.phase),
+                }));
         }
-    }, [addCompletions, scheduleSettings, settings.sound, updateTimer]);
+    }, [
+        addCompletions,
+        phaseLabel,
+        scheduleSettings,
+        settings.sound,
+        t,
+        updateTimer,
+    ]);
     useEffect(() => {
         const frame = window.requestAnimationFrame(() => {
             let nextSettings = DEFAULT_SETTINGS;
@@ -278,12 +291,14 @@ export function PomodoroFocusTimerTool() {
             timerRef.current = restoredTimer;
             setTimer(restoredTimer);
             if (recovered.transitions > 0) {
-                setAnnouncement(`${recovered.focusCompletions.length || "The"} missed focus session${recovered.focusCompletions.length === 1 ? "" : "s"} recovered.`);
+                setAnnouncement(t("messages.sessionsRecovered", {
+                    count: recovered.focusCompletions.length,
+                }));
             }
             hydrated.current = true;
         });
         return () => window.cancelAnimationFrame(frame);
-    }, []);
+    }, [t]);
     useEffect(() => {
         if (!hydrated.current)
             return;
@@ -354,17 +369,20 @@ export function PomodoroFocusTimerTool() {
     const displayTime = timer.remainingSeconds >= 3600
         ? formatTimer(timer.remainingSeconds)
         : formatTimer(timer.remainingSeconds).slice(3);
-    const summary = useMemo(() => summarizeFocusHistory(history, new Date()), [history]);
+    const summary = useMemo(() => summarizeFocusHistory(history, new Date(), localeWeekStart(locale)), [history, locale]);
     const goalProgress = Math.min(100, (summary.todayMinutes / settings.dailyGoal) * 100);
     useEffect(() => {
         if (!timer.running)
             return;
         const originalTitle = document.title;
-        document.title = `${displayTime} · ${phaseLabel(timer.phase)} | Pomodoro Timer`;
+        document.title = t("documentTitle", {
+            time: displayTime,
+            phase: phaseLabel(timer.phase),
+        });
         return () => {
             document.title = originalTitle;
         };
-    }, [displayTime, timer.phase, timer.running]);
+    }, [displayTime, phaseLabel, t, timer.phase, timer.running]);
     const startOrPause = useCallback(() => {
         synchronizeTimer();
         const current = timerRef.current;
@@ -378,7 +396,7 @@ export function PomodoroFocusTimerTool() {
                 running: false,
                 endTime: null,
             });
-            setAnnouncement(`${phaseLabel(current.phase)} paused.`);
+            setAnnouncement(t("messages.paused", { phase: phaseLabel(current.phase) }));
             return;
         }
         const remainingSeconds = current.remainingSeconds > 0
@@ -394,8 +412,15 @@ export function PomodoroFocusTimerTool() {
                 : current.focusLabel,
         };
         updateTimer(next);
-        setAnnouncement(`${phaseLabel(current.phase)} started.`);
-    }, [scheduleSettings, synchronizeTimer, taskLabel, updateTimer]);
+        setAnnouncement(t("messages.started", { phase: phaseLabel(current.phase) }));
+    }, [
+        phaseLabel,
+        scheduleSettings,
+        synchronizeTimer,
+        t,
+        taskLabel,
+        updateTimer,
+    ]);
     const resetTimer = useCallback(() => {
         const current = timerRef.current;
         updateTimer({
@@ -407,8 +432,8 @@ export function PomodoroFocusTimerTool() {
                 ? taskLabel.trim().slice(0, MAX_TASK_LENGTH)
                 : current.focusLabel,
         });
-        setAnnouncement(`${phaseLabel(current.phase)} reset.`);
-    }, [scheduleSettings, taskLabel, updateTimer]);
+        setAnnouncement(t("messages.reset", { phase: phaseLabel(current.phase) }));
+    }, [phaseLabel, scheduleSettings, t, taskLabel, updateTimer]);
     const skipPhase = useCallback(() => {
         const current = timerRef.current;
         const nextPhase: PomodoroPhase = current.phase === "focus" ? "short-break" : "focus";
@@ -422,8 +447,8 @@ export function PomodoroFocusTimerTool() {
                 ? taskLabel.trim().slice(0, MAX_TASK_LENGTH)
                 : current.focusLabel,
         });
-        setAnnouncement(`${phaseLabel(nextPhase)} is ready.`);
-    }, [scheduleSettings, taskLabel, updateTimer]);
+        setAnnouncement(t("messages.phaseReady", { phase: phaseLabel(nextPhase) }));
+    }, [phaseLabel, scheduleSettings, t, taskLabel, updateTimer]);
     useEffect(() => {
         const handleKeyboard = (event: KeyboardEvent) => {
             const target = event.target;
@@ -460,7 +485,7 @@ export function PomodoroFocusTimerTool() {
                 ? taskLabel.trim().slice(0, MAX_TASK_LENGTH)
                 : current.focusLabel,
         }));
-        setAnnouncement(`${phaseLabel(nextPhase)} selected.`);
+        setAnnouncement(t("messages.selected", { phase: phaseLabel(nextPhase) }));
     };
     const updateNumber = (key: "focus" | "shortBreak" | "longBreak" | "sessionsBeforeLong" | "dailyGoal", value: number) => {
         const maximum = key === "sessionsBeforeLong" ? 12 : key === "dailyGoal" ? 600 : 180;
@@ -495,38 +520,49 @@ export function PomodoroFocusTimerTool() {
                     ? preset.shortBreak * 60
                     : preset.longBreak * 60,
         }));
-        setAnnouncement(`${preset.label} preset applied.`);
+        setAnnouncement(t("messages.presetApplied", { preset: t(`presets.${preset.key}`) }));
     };
     const historyCsv = useMemo(() => [
-        "completed_at,task,focus_minutes",
+        [t("csv.completedAt"), t("csv.task"), t("csv.focusMinutes")]
+            .map(escapeCsv)
+            .join(","),
         ...history.map((entry) => [
             escapeCsv(entry.completedAt),
             escapeCsv(entry.label ?? ""),
             escapeCsv(entry.focusMinutes),
         ].join(",")),
-    ].join("\n"), [history]);
+    ].join("\n"), [history, t]);
     const historySummary = history.length
-        ? `Focus history: ${summary.todayMinutes} minutes today, ${summary.weekMinutes} minutes this week, ${summary.sessions} saved sessions.`
+        ? t("summary.copy", {
+            today: summary.todayMinutes,
+            week: summary.weekMinutes,
+            sessions: summary.sessions,
+        })
         : "";
     return (<div className="pomodoro-layout">
       <section className={`pomodoro-timer-panel phase-${timer.phase}`} aria-labelledby="pomodoro-timer-heading">
-        <div className="pomodoro-phase-tabs" role="tablist" aria-label="Timer phase">
+        <div className="pomodoro-phase-tabs" role="tablist" aria-label={t("labels.timerPhase")}>
           {(["focus", "short-break", "long-break"] as const).map((candidate) => (<button key={candidate} type="button" role="tab" aria-selected={timer.phase === candidate} disabled={timer.running} onClick={() => selectPhase(candidate)}>
                 <strong>{phaseLabel(candidate)}</strong>
                 <span>
                   {Math.round(getPomodoroPhaseDuration(candidate, scheduleSettings) / 60)}{" "}
-                  min
+                  {t("units.minutesShort")}
                 </span>
               </button>))}
         </div>
 
         <label className="pomodoro-task-field">
-          <span>What are you focusing on?</span>
-          <input value={taskLabel} maxLength={MAX_TASK_LENGTH} placeholder="Optional task, project, or study topic" onChange={(event) => setTaskLabel(event.target.value)}/>
-          <small>{taskLabel.length}/{MAX_TASK_LENGTH}</small>
+          <span>{t("labels.focusTask")}</span>
+          <input value={taskLabel} maxLength={MAX_TASK_LENGTH} placeholder={t("placeholders.task")} onChange={(event) => setTaskLabel(event.target.value)}/>
+          <small>
+            {taskLabel.length}/{MAX_TASK_LENGTH}
+          </small>
         </label>
 
-        <div className="pomodoro-cycle-dots" role="img" aria-label={`${timer.completedFocus % settings.sessionsBeforeLong} of ${settings.sessionsBeforeLong} focus sessions completed in this cycle`}>
+        <div className="pomodoro-cycle-dots" role="img" aria-label={t("labels.cycleProgress", {
+            completed: timer.completedFocus % settings.sessionsBeforeLong,
+            total: settings.sessionsBeforeLong,
+        })}>
           {Array.from({ length: settings.sessionsBeforeLong }, (_, index) => (<span key={index} className={index < timer.completedFocus % settings.sessionsBeforeLong
                 ? "complete"
                 : ""}/>))}
@@ -534,30 +570,43 @@ export function PomodoroFocusTimerTool() {
 
         <div className="pomodoro-dial" style={{ "--timer-progress": `${progress}%` } as CSSProperties}>
           <span id="pomodoro-timer-heading">{phaseLabel(timer.phase)}</span>
-          <strong aria-label={`${phaseLabel(timer.phase)}, ${formatTimer(timer.remainingSeconds)} remaining`}>
+          <strong aria-label={t("labels.timeRemaining", {
+            phase: phaseLabel(timer.phase),
+            time: formatTimer(timer.remainingSeconds),
+        })}>
             {displayTime}
           </strong>
           <small>
             {timer.phase === "focus"
-            ? `Session ${(timer.completedFocus % settings.sessionsBeforeLong) + 1} of ${settings.sessionsBeforeLong}`
-            : timer.focusLabel || "Take a real break"}
+            ? t("labels.sessionProgress", {
+                current: (timer.completedFocus % settings.sessionsBeforeLong) + 1,
+                total: settings.sessionsBeforeLong,
+            })
+            : timer.focusLabel || t("labels.takeBreak")}
           </small>
         </div>
 
         <div className="pomodoro-actions">
           <button type="button" className="primary-button" onClick={startOrPause} aria-keyshortcuts="Space">
-            {timer.running ? "Pause" : timer.remainingSeconds < totalDuration ? "Resume" : "Start"}
+            {timer.running
+            ? t("actions.pause")
+            : timer.remainingSeconds < totalDuration
+                ? t("actions.resume")
+                : t("actions.start")}
           </button>
           <button type="button" className="secondary-button" onClick={resetTimer} aria-keyshortcuts="R">
-            Reset
+            {t("actions.reset")}
           </button>
           <button type="button" className="text-button" onClick={skipPhase} aria-keyshortcuts="S">
-            Skip phase
+            {t("actions.skip")}
           </button>
         </div>
         <p className="pomodoro-shortcuts">
-          Keyboard: <kbd>Space</kbd> start or pause · <kbd>R</kbd> reset ·{" "}
-          <kbd>S</kbd> skip
+          {t.rich("labels.shortcuts", {
+            space: (chunks) => <kbd>{chunks}</kbd>,
+            resetKey: (chunks) => <kbd>{chunks}</kbd>,
+            skipKey: (chunks) => <kbd>{chunks}</kbd>,
+        })}
         </p>
         <p className="sr-only" role="status" aria-live="polite">
           {announcement}
@@ -567,37 +616,37 @@ export function PomodoroFocusTimerTool() {
       <aside className="pomodoro-settings" aria-labelledby="pomodoro-settings-heading">
         <div className="pomodoro-settings-heading">
           <div>
-            <h2 id="pomodoro-settings-heading">Timer settings</h2>
-            <p>Durations lock while a timer is running.</p>
+            <h2 id="pomodoro-settings-heading">{t("headings.settings")}</h2>
+            <p>{t("descriptions.settings")}</p>
           </div>
         </div>
-        <div className="pomodoro-presets" aria-label="Timer presets">
-          {PRESETS.map((preset) => (<button type="button" key={preset.label} disabled={timer.running} onClick={() => applyPreset(preset)}>
-              {preset.label}
+        <div className="pomodoro-presets" aria-label={t("labels.presets")}>
+          {PRESETS.map((preset) => (<button type="button" key={preset.key} disabled={timer.running} onClick={() => applyPreset(preset)}>
+              {t(`presets.${preset.key}`)}
             </button>))}
         </div>
         <div className="pomodoro-setting-grid">
           <label>
-            <span>Focus minutes</span>
+            <span>{t("labels.focusMinutes")}</span>
             <input type="number" min="1" max="180" value={settings.focus} disabled={timer.running} onChange={(event) => updateNumber("focus", Number(event.target.value))}/>
           </label>
           <label>
-            <span>Short break</span>
+            <span>{t("labels.shortBreak")}</span>
             <input type="number" min="1" max="180" value={settings.shortBreak} disabled={timer.running} onChange={(event) => updateNumber("shortBreak", Number(event.target.value))}/>
           </label>
           <label>
-            <span>Long break</span>
+            <span>{t("labels.longBreak")}</span>
             <input type="number" min="1" max="180" value={settings.longBreak} disabled={timer.running} onChange={(event) => updateNumber("longBreak", Number(event.target.value))}/>
           </label>
           <label>
-            <span>Sessions per cycle</span>
+            <span>{t("labels.sessionsPerCycle")}</span>
             <input type="number" min="1" max="12" value={settings.sessionsBeforeLong} disabled={timer.running} onChange={(event) => updateNumber("sessionsBeforeLong", Number(event.target.value))}/>
           </label>
           <label className="pomodoro-goal-field">
-            <span>Daily focus goal</span>
+            <span>{t("labels.dailyGoal")}</span>
             <div>
               <input type="number" min="1" max="600" value={settings.dailyGoal} onChange={(event) => updateNumber("dailyGoal", Number(event.target.value))}/>
-              <span>minutes</span>
+              <span>{t("units.minutes")}</span>
             </div>
           </label>
         </div>
@@ -606,14 +655,14 @@ export function PomodoroFocusTimerTool() {
             ...current,
             autoStartBreaks: event.target.checked,
         }))}/>
-          Start breaks automatically
+          {t("labels.autoStartBreaks")}
         </label>
         <label className="checkbox-field">
           <input type="checkbox" checked={settings.autoStartFocus} onChange={(event) => setSettings((current) => ({
             ...current,
             autoStartFocus: event.target.checked,
         }))}/>
-          Start focus sessions automatically
+          {t("labels.autoStartFocus")}
         </label>
         <div className="timer-sound-control">
           <label className="checkbox-field">
@@ -621,10 +670,10 @@ export function PomodoroFocusTimerTool() {
             ...current,
             sound: event.target.checked,
         }))}/>
-            Completion sound
+            {t("labels.sound")}
           </label>
           <button type="button" className="text-button" disabled={!settings.sound} onClick={playFocusSound}>
-            Test sound
+            {t("actions.testSound")}
           </button>
         </div>
       </aside>
@@ -632,52 +681,59 @@ export function PomodoroFocusTimerTool() {
       <section className="focus-history" aria-labelledby="focus-history-heading">
         <div className="focus-history-heading">
           <div>
-            <h2 id="focus-history-heading">Focus history</h2>
-            <p>Completed sessions are kept in this browser.</p>
+            <h2 id="focus-history-heading">{t("headings.history")}</h2>
+            <p>{t("descriptions.history")}</p>
           </div>
           <div className="focus-history-actions">
-            <CopyButton text={historySummary} toolSlug="pomodoro-focus-timer" ariaLabel="Copy focus summary">
-              Copy summary
+            <CopyButton text={historySummary} toolSlug="pomodoro-focus-timer" ariaLabel={t("actions.copySummary")}>
+              {t("actions.copySummary")}
             </CopyButton>
             <DownloadButton content={history.length ? historyCsv : ""} filename="pomodoro-focus-history.csv" mimeType="text/csv;charset=utf-8" toolSlug="pomodoro-focus-timer">
-              Download CSV
+              {t("actions.downloadCsv")}
             </DownloadButton>
             {history.length && !confirmClear ? (<button type="button" className="text-button danger" onClick={() => setConfirmClear(true)}>
-                Clear history
+                {t("actions.clearHistory")}
               </button>) : null}
           </div>
         </div>
 
         {confirmClear ? (<div className="pomodoro-clear-confirm" role="alert">
-            <span>Delete all saved focus sessions?</span>
+            <span>{t("confirm.clearHistory")}</span>
             <button type="button" className="danger-button" onClick={() => {
                 setHistory([]);
                 setConfirmClear(false);
             }}>
-              Delete history
+              {t("actions.deleteHistory")}
             </button>
             <button type="button" className="secondary-button" onClick={() => setConfirmClear(false)}>
-              Cancel
+              {t("actions.cancel")}
             </button>
           </div>) : null}
 
         <div className="focus-summary">
           <div>
-            <span>Today</span>
-            <strong>{summary.todayMinutes} min</strong>
+            <span>{t("labels.today")}</span>
+            <strong>
+              {t("summary.minutes", { count: summary.todayMinutes })}
+            </strong>
           </div>
           <div>
-            <span>This week</span>
-            <strong>{summary.weekMinutes} min</strong>
+            <span>{t("labels.thisWeek")}</span>
+            <strong>
+              {t("summary.minutes", { count: summary.weekMinutes })}
+            </strong>
           </div>
           <div>
-            <span>Saved sessions</span>
+            <span>{t("labels.savedSessions")}</span>
             <strong>{summary.sessions}</strong>
           </div>
           <div className="focus-goal-summary">
-            <span>Daily goal</span>
+            <span>{t("labels.dailyGoal")}</span>
             <strong>
-              {summary.todayMinutes} / {settings.dailyGoal} min
+              {t("summary.goal", {
+            current: summary.todayMinutes,
+            goal: settings.dailyGoal,
+        })}
             </strong>
             <span className="focus-goal-track" aria-hidden="true">
               <span style={{ width: `${goalProgress}%` }}/>
@@ -688,19 +744,19 @@ export function PomodoroFocusTimerTool() {
         {history.length ? (<ul className="focus-history-list">
             {history.slice(0, 10).map((entry, index) => (<li key={`${entry.completedAt}-${entry.focusMinutes}-${index}`}>
                 <span>
-                  <strong>{entry.label || "Focus session"}</strong>
+                  <strong>{entry.label || t("defaults.focusSession")}</strong>
                   <small>
-                    {new Intl.DateTimeFormat("en-GB", {
+                    {new Intl.DateTimeFormat(locale, {
                     dateStyle: "medium",
                     timeStyle: "short",
                 }).format(new Date(entry.completedAt))}
                   </small>
                 </span>
-                <strong>{entry.focusMinutes} min</strong>
+                <strong>
+                  {t("summary.minutes", { count: entry.focusMinutes })}
+                </strong>
               </li>))}
-          </ul>) : (<p className="focus-history-empty">
-            Complete a focus session to start your history.
-          </p>)}
+          </ul>) : (<p className="focus-history-empty">{t("empty.history")}</p>)}
       </section>
     </div>);
 }

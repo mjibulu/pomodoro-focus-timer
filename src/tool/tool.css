@@ -19,7 +19,7 @@
 }
 
 .focus-summary strong {
-  font-size: 1.25rem;
+  font-size: 1.05rem;
 }
 
 .pomodoro-actions {
@@ -66,11 +66,11 @@
 }
 
 .pomodoro-timer-panel.phase-short-break {
-  --pomodoro-phase-color: #16845b;
+  --pomodoro-phase-color: var(--color-success);
 }
 
 .pomodoro-timer-panel.phase-long-break {
-  --pomodoro-phase-color: #8a5adf;
+  --pomodoro-phase-color: var(--color-accent-secondary);
 }
 
 .pomodoro-phase-tabs {
@@ -125,16 +125,16 @@
   gap: .35rem;
   color: var(--color-text);
   font-size: .8rem;
-  font-weight: 650;
+  font-weight: var(--font-weight-medium);
 }
 
 .pomodoro-task-field input {
-  padding-right: 4rem;
+  padding-inline-end: 4rem;
 }
 
 .pomodoro-task-field small {
   position: absolute;
-  right: .75rem;
+  inset-inline-end: .75rem;
   bottom: .72rem;
   color: var(--color-text-muted);
   font-size: .7rem;
@@ -174,7 +174,7 @@
 .pomodoro-dial > span {
   color: var(--pomodoro-phase-color);
   font-size: .8rem;
-  font-weight: 650;
+  font-weight: var(--font-weight-medium);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -224,7 +224,7 @@
 .pomodoro-settings h2,
 .focus-history h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1rem;
 }
 
 .pomodoro-settings-heading p {
@@ -246,7 +246,7 @@
   border-radius: 999px;
   background: var(--color-bg);
   font-size: .76rem;
-  font-weight: 650;
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 
@@ -273,7 +273,7 @@
 .pomodoro-setting-grid span {
   color: var(--color-text-muted);
   font-size: .78rem;
-  font-weight: 650;
+  font-weight: var(--font-weight-medium);
 }
 
 .pomodoro-goal-field {
@@ -288,7 +288,7 @@
 }
 
 .pomodoro-goal-field > div > span {
-  padding-right: .25rem;
+  padding-inline-end: .25rem;
 }
 
 .focus-history {
@@ -334,9 +334,9 @@
 }
 
 .pomodoro-clear-confirm span {
-  margin-right: auto;
+  margin-inline-end: auto;
   font-size: .82rem;
-  font-weight: 650;
+  font-weight: var(--font-weight-medium);
 }
 
 .focus-summary {
@@ -448,7 +448,7 @@
   }
 
 .pomodoro-clear-confirm span {
-    margin-right: 0;
+    margin-inline-end: 0;
   }
 
 .focus-history-list li {

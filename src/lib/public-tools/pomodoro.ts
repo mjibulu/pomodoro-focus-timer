@@ -153,12 +153,13 @@ export function recoverPomodoroSchedule(
 export function summarizeFocusHistory(
   entries: readonly FocusHistoryEntry[],
   now: Date,
+  weekStartsOn = 1,
 ): { todayMinutes: number; weekMinutes: number; sessions: number } {
   const startOfToday = new Date(now);
   startOfToday.setHours(0, 0, 0, 0);
   const startOfWeek = new Date(startOfToday);
-  const daysSinceMonday = (startOfWeek.getDay() + 6) % 7;
-  startOfWeek.setDate(startOfWeek.getDate() - daysSinceMonday);
+  const daysSinceWeekStart = (startOfWeek.getDay() - weekStartsOn + 7) % 7;
+  startOfWeek.setDate(startOfWeek.getDate() - daysSinceWeekStart);
 
   let todayMinutes = 0;
   let weekMinutes = 0;
