@@ -1,24 +1,37 @@
-# **TITLE**
+# Pomodoro & Focus Timer
 
-**DESCRIPTION**
+Plan focus and break cycles with configurable durations, resilient deadlines, task labels, daily goals, and bounded local history.
 
 [Features](#features) · [Usage](#usage) · [Run locally](#run-locally) · [Contributing](./.github/CONTRIBUTING.md) · [Licence](./LICENSE)
 
 ## Features
 
-**FEATURE_LIST**
+- Configurable focus, short-break, and long-break durations
+- Ready-made schedules plus custom session counts before each long break
+- Manual phase selection, automatic cycles, skip controls, and cycle-progress indicators
+- Start, pause, resume, reset, and keyboard shortcuts for common timer actions
+- Optional task labels, completion sounds, and configurable daily focus goals
+- Elapsed-time correction for background tabs plus timer recovery after a page reload
+- Daily and weekly summaries with bounded local history, copy, clear, and CSV export
 
 ## Screenshot
 
+![Pomodoro & Focus Timer screenshot](./public/tool-preview.webp)
+
 ## Usage
 
-**HOW_TO_LIST**
+1. Choose a schedule preset or set the focus, short-break, long-break, cycle, and daily-goal values.
+2. Add an optional task or study label and select whether cycles and sounds should run automatically.
+3. Select a phase and start the timer; use pause, resume, reset, skip, or the displayed keyboard shortcuts as needed.
+4. Follow the cycle indicators and daily-goal progress while completed focus sessions are recorded.
+5. Review the daily and weekly summary, then copy, export, or clear the saved history.
 
 ## Browser support
 
 Works with current versions of Chrome/Chromium, Firefox, and Safari.
 
-**BROWSER_SUPPORT_NOTES**
+- Sound notifications may remain silent until the page receives its first user interaction.
+- Browsers can throttle background tabs; the timer corrects itself from elapsed time when the page resumes.
 
 ## Run locally
 
@@ -53,9 +66,9 @@ The production files are created in `dist/` and can be hosted on GitHub Pages, N
 
 The app runs in your browser and does not include analytics, ads, or telemetry.
 
-**STORAGE_DESCRIPTION**
+This tool may store the following tool-specific keys locally: `pomodoro-focus-timer:history:v1`, `pomodoro-focus-timer:settings:v2`, `pomodoro-focus-timer:timer:v2`.
 
-**BROWSER_API_DESCRIPTION**
+This tool uses: AudioContext, localStorage, Blob downloads. Availability may vary by browser.
 
 ## Contributing
 
